@@ -277,6 +277,7 @@ function makeCache(ttlMs) {
 const repoCache = makeCache(120_000);
 const prIdCache = makeCache(60_000);
 const prSummaryCache = makeCache(60_000);
+const prPendingCache = makeCache(60_000);
 
 async function listRepositories(profile) {
   const cached = repoCache.get(profile);
@@ -512,6 +513,70 @@ async function fetchPullRequestSummary(profile, pullRequestId) {
   };
 }
 
+/* Evaluate one open PR and return it only when it still needs approval.
+ * Returns null for PRs that are closed/merged or whose approval rules are
+ * already satisfied (or overridden). */
+async function fetchPendingApproval(profile, repoName, pullRequestId) {
+  const key = `${profile}|${pullRequestId}`;
+  const cached = prPendingCache.get(key);
+  if (cached !== undefined) return cached;
+
+  let item = null;
+  try {
+    const { pullRequest } = await codecommit(profile, 'get-pull-request', ['--pull-request-id', pullRequestId]);
+    const target = pullRequest?.pullRequestTargets?.[0] ?? {};
+    const meta = target.mergeMetadata ?? {};
+    const status = pullRequest.pullRequestStatus || 'OPEN';
+    const approvalRules = pullRequest.approvalRules ?? [];
+
+    if (status === 'OPEN' && meta.isMerged !== true && approvalRules.length > 0) {
+      const evaluation = await codecommit(profile, 'evaluate-pull-request-approval-rules', [
+        '--pull-request-id', pullRequestId,
+        '--revision-id', pullRequest.revisionId,
+      ]).catch(() => null);
+      const approved = evaluation?.evaluation?.approved === true;
+      const overridden = evaluation?.evaluation?.overridden === true;
+      const unsatisfiedRules = evaluation?.evaluation?.approvalRulesNotSatisfied
+        ?? approvalRules.map((r) => r.approvalRuleName);
+
+      if (!approved && !overridden) {
+        const rules = approvalRules.map((rule) => {
+          let needed;
+          try {
+            const parsed = JSON.parse(rule.approvalRuleContent || '{}');
+            needed = parsed?.Statements?.reduce((sum, s) => sum + (Number(s.NumberOfApprovalsNeeded) || 0), 0);
+          } catch {
+            needed = undefined;
+          }
+          return { id: rule.approvalRuleId, name: rule.approvalRuleName, needed };
+        });
+        item = {
+          pullRequestId: pullRequest.pullRequestId,
+          title: pullRequest.title || '',
+          status,
+          author: shortArn(pullRequest.authorArn),
+          authorArn: pullRequest.authorArn,
+          creationDate: pullRequest.creationDate,
+          lastActivityDate: pullRequest.lastActivityDate,
+          sourceBranch: shortRef(target.sourceReference),
+          destinationBranch: shortRef(target.destinationReference),
+          repositoryName: target.repositoryName || repoName,
+          isMerged: false,
+          revisionId: pullRequest.revisionId,
+          approved,
+          overridden,
+          rules,
+          unsatisfiedRules,
+        };
+      }
+    }
+  } catch {
+    item = null;
+  }
+  prPendingCache.set(key, item);
+  return item;
+}
+
 async function walkCommits(profile, repositoryName, sourceCommit, mergeBase) {
   const commits = [];
   const seen = new Set();
@@ -666,6 +731,34 @@ async function handle(req, res) {
       return json({ ok: true, repositories });
     }
 
+    if (method === 'GET' && pathname === '/pending-approvals') {
+      const repoList = [...new Set(q.getAll('repo').map((r) => r.trim()).filter(Boolean))];
+      if (repoList.length === 0) return json({ ok: true, pullRequests: [], repositories: [], errors: [] });
+      const callerArn = await getCallerArn(profile).catch(() => null);
+      const repoIds = await mapLimit(repoList, 5, async (repo) => {
+        try {
+          const ids = await pullRequestIds(profile, repo, 'OPEN');
+          return { name: repo, ids, error: null };
+        } catch (e) {
+          return { name: repo, ids: [], error: e instanceof Error ? e.message : String(e) };
+        }
+      });
+      const flat = [];
+      for (const r of repoIds) for (const id of r.ids) flat.push({ repo: r.name, id });
+      const items = await mapLimit(flat, 8, (x) => fetchPendingApproval(profile, x.repo, x.id));
+      const pullRequests = items.filter(Boolean).map((item) => ({
+        ...item,
+        isAuthor: sameIdentity(callerArn, item.authorArn),
+      }));
+      pullRequests.sort((a, b) => toTimestamp(b.lastActivityDate) - toTimestamp(a.lastActivityDate));
+      return json({
+        ok: true,
+        pullRequests,
+        repositories: repoIds.map((r) => r.name),
+        errors: repoIds.filter((r) => r.error).map((r) => ({ name: r.name, message: r.error })),
+      });
+    }
+
     const repoName = q.get('name') || '';
     if (!repoName) return json({ ok: false, code: 'NO_REPO', message: '缺少仓库名称' }, 400);
 
@@ -746,6 +839,7 @@ async function handle(req, res) {
         '--approval-state', action,
       ]);
       prSummaryCache.delete(`${profile}|${pullRequestId}`);
+      prPendingCache.delete(`${profile}|${pullRequestId}`);
       return json({ ok: true });
     }
 
@@ -761,6 +855,7 @@ async function handle(req, res) {
       if (!subcommand) return json({ ok: false, code: 'BAD_MERGE', message: '未知的合并方式' }, 400);
       const out = await codecommit(profile, subcommand, ['--pull-request-id', pullRequestId, '--repository-name', repoName]);
       prSummaryCache.delete(`${profile}|${pullRequestId}`);
+      prPendingCache.delete(`${profile}|${pullRequestId}`);
       ['OPEN', 'CLOSED', 'ALL'].forEach((s) => prIdCache.delete(`${profile}|${repoName}|${s}`));
       return json({ ok: true, mergedCommitId: out?.mergedCommitId });
     }

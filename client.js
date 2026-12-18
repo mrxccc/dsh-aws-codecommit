@@ -71,6 +71,16 @@ window.__ModuleLoader__.load({
         "pr.loadMore": "加载更多",
         "pr.needApproval": "需要满足批准条件后才能合并",
         "pr.filesChangedCount": "{count} 个文件改动",
+        "pending.title": "待审批",
+        "pending.badge": "待审批",
+        "pending.subtitle": "来自 {repos} 个收藏仓库 · {count} 个待审批 PR",
+        "pending.search": "筛选标题 / 仓库 / 作者…",
+        "pending.empty": "收藏的仓库里没有待审批的 PR",
+        "pending.noFavorites": "还没有收藏的仓库，先在左侧收藏仓库",
+        "pending.count": "{count} 个待审批",
+        "pending.rules": "未满足的审批规则",
+        "pending.self": "我提交的",
+        "pending.partialError": "{count} 个仓库加载失败：{message}",
         "diff.expandAll": "全部展开",
         "diff.collapseAll": "全部收起",
         "diff.binary": "二进制文件，不显示 diff",
@@ -166,6 +176,16 @@ window.__ModuleLoader__.load({
         "pr.loadMore": "Load more",
         "pr.needApproval": "Approval rules must be satisfied before merging",
         "pr.filesChangedCount": "{count} files changed",
+        "pending.title": "Pending approvals",
+        "pending.badge": "Pending",
+        "pending.subtitle": "{count} pending pull requests across {repos} favorite repositories",
+        "pending.search": "Filter title, repository, author…",
+        "pending.empty": "No pending approvals in your favorite repositories",
+        "pending.noFavorites": "No favorite repositories yet — star some repositories first",
+        "pending.count": "{count} pending",
+        "pending.rules": "Unsatisfied approval rules",
+        "pending.self": "You opened this",
+        "pending.partialError": "{count} repositories failed to load: {message}",
         "diff.expandAll": "Expand all",
         "diff.collapseAll": "Collapse all",
         "diff.binary": "Binary file — diff not shown",
@@ -393,6 +413,34 @@ color:var(--acc-fg);font-size:14px;line-height:1.5;height:100%;min-height:0;disp
 .acc-merge-opt[aria-selected="true"]{border-color:var(--acc-brand);background:color-mix(in srgb,var(--acc-brand) 12%,transparent);font-weight:600;}
 .acc-confirm{display:flex;gap:8px;align-items:center;}
 .acc-rule-name{font-size:12px;color:var(--acc-muted);display:flex;justify-content:space-between;gap:8px;}
+.acc-page{flex:1;min-height:0;display:flex;flex-direction:column;}
+.acc-nav-item{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid transparent;background:none;padding:8px 10px;border-radius:7px;cursor:pointer;font:inherit;color:inherit;}
+.acc-nav-item:hover{background:color-mix(in srgb,var(--acc-brand) 8%,transparent);}
+.acc-nav-item.on{background:color-mix(in srgb,var(--acc-brand) 14%,transparent);border-color:color-mix(in srgb,var(--acc-brand) 35%,var(--acc-border));font-weight:600;}
+.acc-nav-icon{font-size:14px;line-height:1;flex:none;}
+.acc-nav-badge{margin-left:auto;font-size:11px;font-weight:600;color:var(--acc-muted);border:1px solid var(--acc-border);border-radius:999px;padding:0 7px;line-height:18px;}
+.acc-nav-badge.alert{color:var(--acc-warn);border-color:color-mix(in srgb,var(--acc-warn) 45%,var(--acc-border));background:color-mix(in srgb,var(--acc-warn) 10%,transparent);}
+.acc-badge.pending{color:var(--acc-warn);border-color:color-mix(in srgb,var(--acc-warn) 45%,var(--acc-border));background:color-mix(in srgb,var(--acc-warn) 10%,transparent);}
+.acc-pending-head{display:flex;flex-direction:row;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.acc-pending-title{font-size:20px;font-weight:600;margin:0;}
+.acc-pending-search{flex:0 1 280px;min-width:180px;}
+.acc-pending-groups{display:flex;flex-direction:column;gap:16px;}
+.acc-pending-group{border:1px solid var(--acc-border);border-radius:10px;background:var(--acc-panel);overflow:hidden;}
+.acc-pending-group-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:1px solid var(--acc-border);background:color-mix(in srgb,var(--acc-brand) 5%,var(--acc-panel));}
+.acc-pending-group-head strong{font-size:14px;overflow-wrap:anywhere;}
+.acc-pending-count{font-size:12px;color:var(--acc-muted);white-space:nowrap;flex:none;}
+.acc-pending-list{display:flex;flex-direction:column;}
+.acc-pending-row{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-bottom:1px solid var(--acc-border2);cursor:pointer;}
+.acc-pending-row:last-child{border-bottom:none;}
+.acc-pending-row:hover{background:color-mix(in srgb,var(--acc-brand) 6%,transparent);}
+.acc-pending-row-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:600;font-size:14px;}
+.acc-pr-title-text{flex:1;min-width:0;overflow-wrap:anywhere;}
+.acc-pending-row-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--acc-muted);}
+.acc-pending-branches{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:var(--acc-muted);overflow-wrap:anywhere;}
+.acc-pending-rules{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.acc-pending-rule{font-size:11px;border:1px solid color-mix(in srgb,var(--acc-warn) 40%,var(--acc-border));color:var(--acc-warn);background:color-mix(in srgb,var(--acc-warn) 8%,transparent);border-radius:999px;padding:1px 8px;max-width:100%;overflow-wrap:anywhere;}
+.acc-pending-self{font-size:11px;border:1px solid var(--acc-border);border-radius:999px;padding:1px 7px;color:var(--acc-muted);flex:none;}
+@media (max-width:720px){.acc-pending-head{align-items:stretch;}.acc-pending-search{flex:1 1 100%;}}
 `;
 
     function injectStyles() {
@@ -518,6 +566,13 @@ color:var(--acc-fg);font-size:14px;line-height:1.5;height:100%;min-height:0;disp
       const [refreshTick, setRefreshTick] = useState(0);
       const [hydrated, setHydrated] = useState(false);
 
+      const [page, setPage] = useState('repos');
+      const [pendingPrs, setPendingPrs] = useState([]);
+      const [pendingLoading, setPendingLoading] = useState(false);
+      const [pendingError, setPendingError] = useState(null);
+      const [pendingErrors, setPendingErrors] = useState([]);
+      const [pendingSearch, setPendingSearch] = useState('');
+
       const mountedRef = useRef(true);
       useEffect(() => () => { mountedRef.current = false; }, []);
       const flashNotice = useCallback((msg, isErr) => {
@@ -543,6 +598,7 @@ color:var(--acc-fg);font-size:14px;line-height:1.5;height:100%;min-height:0;disp
             if (saved.selectedPr) setSelectedPr(saved.selectedPr);
             if (saved.prTab) setPrTab(saved.prTab);
             if (saved.repoListMode === 'all' || saved.repoListMode === 'favorites') setRepoListMode(saved.repoListMode);
+            if (saved.page === 'pending') setPage('pending');
             setHydrated(true);
           })
           .catch((e) => { if (alive) { setProfileError(e.message); setEnv({ ready: false, awsCli: null }); } });
@@ -571,8 +627,8 @@ color:var(--acc-fg);font-size:14px;line-height:1.5;height:100%;min-height:0;disp
       /* persist last page */
       useEffect(() => {
         if (!hydrated) return;
-        writeLastState({ profile, selectedRepo, view, prStatus, selectedPr, prTab, repoListMode });
-      }, [hydrated, profile, selectedRepo, view, prStatus, selectedPr, prTab, repoListMode]);
+        writeLastState({ profile, selectedRepo, view, prStatus, selectedPr, prTab, repoListMode, page });
+      }, [hydrated, profile, selectedRepo, view, prStatus, selectedPr, prTab, repoListMode, page]);
 
       /* load repositories when profile changes */
       useEffect(() => {
@@ -590,7 +646,7 @@ color:var(--acc-fg);font-size:14px;line-height:1.5;height:100%;min-height:0;disp
       useEffect(() => {
         if (!profile || !selectedRepo) return;
         let alive = true;
-        setSelectedPr(null); setPrDetail(null); setRepoDetail(null);
+        setPrDetail(null); setRepoDetail(null);
         apiCall('GET', `/repository?profile=${encodeURIComponent(profile)}&name=${encodeURIComponent(selectedRepo)}`)
           .then((data) => { if (alive) setRepoDetail(data.repository || null); })
           .catch(() => {});
@@ -601,6 +657,28 @@ color:var(--acc-fg);font-size:14px;line-height:1.5;height:100%;min-height:0;disp
           .finally(() => { if (alive) setBranchesLoading(false); });
         return () => { alive = false; };
       }, [profile, selectedRepo, refreshTick]);
+
+      /* load pending approvals across favorite repositories */
+      useEffect(() => {
+        if (page !== 'pending' || !profile) return;
+        let alive = true;
+        setPendingError(null);
+        if (favorites.length === 0) {
+          setPendingPrs([]); setPendingErrors([]); setPendingLoading(false);
+          return;
+        }
+        setPendingLoading(true);
+        const repoQuery = favorites.map((name) => `repo=${encodeURIComponent(name)}`).join('&');
+        apiCall('GET', `/pending-approvals?profile=${encodeURIComponent(profile)}&${repoQuery}`)
+          .then((data) => {
+            if (!alive) return;
+            setPendingPrs(data.pullRequests || []);
+            setPendingErrors(data.errors || []);
+          })
+          .catch((e) => { if (alive) { setPendingError(e.message); setPendingPrs([]); setPendingErrors([]); } })
+          .finally(() => { if (alive) setPendingLoading(false); });
+        return () => { alive = false; };
+      }, [page, profile, favorites, refreshTick]);
 
       /* load PRs when repo or status changes (first page; "load more" appends) */
       useEffect(() => {
@@ -676,7 +754,8 @@ color:var(--acc-fg);font-size:14px;line-height:1.5;height:100%;min-height:0;disp
       }, [repos, search, favorites, repoListMode]);
 
       const openRepo = useCallback((name) => {
-        setSelectedRepo(name); setView('pr'); setPrStatus('OPEN'); setPrs([]);
+        setPage('repos');
+        setSelectedRepo(name); setSelectedPr(null); setView('pr'); setPrStatus('OPEN'); setPrs([]);
       }, []);
 
       const changeProfile = useCallback((name) => {
@@ -779,6 +858,15 @@ color:var(--acc-fg);font-size:14px;line-height:1.5;height:100%;min-height:0;disp
               },
                 profiles.map((p) => h('option', { key: p.name, value: p.name }, p.name)),
               ),
+          h('button', {
+            type: 'button',
+            className: `acc-nav-item${page === 'pending' ? ' on' : ''}`,
+            onClick: () => { setPage('pending'); setSelectedPr(null); },
+          },
+            h('span', { className: 'acc-nav-icon' }, '⏳'),
+            h('span', { style: { flex: 1 } }, t('pending.title')),
+            pendingPrs.length > 0 ? h('span', { className: 'acc-nav-badge alert' }, pendingPrs.length) : null,
+          ),
           h('input', {
             className: 'acc-input', type: 'search',
             placeholder: t('repo.search.placeholder'), value: search,
@@ -803,11 +891,13 @@ color:var(--acc-fg);font-size:14px;line-height:1.5;height:100%;min-height:0;disp
         ),
       );
 
-      const body = !selectedRepo
-        ? h('div', { className: 'acc-empty' }, h('div', null, t('selectRepoHint')))
-        : selectedPr
-          ? renderPRDetail()
-          : renderRepoView();
+      const body = page === 'pending'
+        ? renderPendingPage()
+        : !selectedRepo
+          ? h('div', { className: 'acc-empty' }, h('div', null, t('selectRepoHint')))
+          : selectedPr
+            ? renderPRDetail()
+            : renderRepoView();
 
       const envReady = env ? env.ready === true : null;
       const awsInstalled = env && env.awsCli ? env.awsCli.installed === true : null;
@@ -840,7 +930,102 @@ color:var(--acc-fg);font-size:14px;line-height:1.5;height:100%;min-height:0;disp
           )
         : null;
 
-      const busyLoading = reposLoading || branchesLoading || prsLoading || prDetailLoading || prsLoadingMore;
+      const busyLoading = reposLoading || branchesLoading || prsLoading || prDetailLoading || prsLoadingMore || pendingLoading;
+
+      function renderPendingPage() {
+        const favoriteCount = favorites.length;
+        const q = pendingSearch.trim().toLowerCase();
+        const filtered = !q ? pendingPrs : pendingPrs.filter((pr) => {
+          const hay = [pr.title, pr.repositoryName, pr.author, pr.sourceBranch, pr.destinationBranch].join(' ').toLowerCase();
+          return hay.includes(q);
+        });
+        const groupOrder = [];
+        const byRepo = new Map();
+        for (const pr of filtered) {
+          const repo = pr.repositoryName || '';
+          if (!byRepo.has(repo)) { byRepo.set(repo, []); groupOrder.push(repo); }
+          byRepo.get(repo).push(pr);
+        }
+
+        const head = h('div', { className: 'acc-head acc-pending-head' },
+          h('div', null,
+            h('h2', { className: 'acc-pending-title' }, t('pending.title')),
+            h('div', { className: 'acc-muted', style: { fontSize: 13, marginTop: 4 } },
+              t('pending.subtitle', { repos: favoriteCount, count: pendingPrs.length }),
+            ),
+          ),
+          h('input', {
+            className: 'acc-input acc-pending-search', type: 'search',
+            placeholder: t('pending.search'), value: pendingSearch,
+            onChange: (e) => setPendingSearch(e.target.value),
+          }),
+        );
+
+        let content;
+        if (pendingLoading) {
+          content = Spinner({ label: t('loading') });
+        } else if (pendingError) {
+          content = ErrorBox({ t, message: pendingError });
+        } else if (favoriteCount === 0) {
+          content = h('div', { className: 'acc-empty' }, t('pending.noFavorites'));
+        } else if (filtered.length === 0) {
+          content = h('div', { className: 'acc-empty' }, t('pending.empty'));
+        } else {
+          const groups = groupOrder.map((repo) => {
+            const items = byRepo.get(repo);
+            return h('section', { key: repo, className: 'acc-pending-group' },
+              h('div', { className: 'acc-pending-group-head' },
+                h('strong', null, repo),
+                h('span', { className: 'acc-pending-count' }, t('pending.count', { count: items.length })),
+              ),
+              h('div', { className: 'acc-pending-list' }, items.map((pr) => {
+                const author = pr.author || '';
+                const rules = pr.unsatisfiedRules && pr.unsatisfiedRules.length > 0 ? pr.unsatisfiedRules : [];
+                return h('div', {
+                  key: `${repo}#${pr.pullRequestId}`,
+                  className: 'acc-pending-row',
+                  onClick: () => {
+                    setPage('repos');
+                    setSelectedRepo(repo);
+                    setView('pr');
+                    setPrStatus('OPEN');
+                    setSelectedPr(pr.pullRequestId);
+                  },
+                },
+                  h('div', { className: 'acc-pending-row-title' },
+                    Badge({ kind: 'pending', dot: 'warn', label: t('pending.badge') }),
+                    h('span', null, t('pr.id', { id: pr.pullRequestId })),
+                    h('span', { className: 'acc-pr-title-text' }, pr.title || t('pr.id', { id: pr.pullRequestId })),
+                    pr.isAuthor ? h('span', { className: 'acc-pending-self' }, t('pending.self')) : null,
+                  ),
+                  h('div', { className: 'acc-pending-row-meta' },
+                    Avatar({ name: author }),
+                    h('span', null, t('pr.by', { author, date: fmtDate(pr.creationDate) })),
+                  ),
+                  h('div', { className: 'acc-pending-branches' }, pr.sourceBranch + ' → ' + pr.destinationBranch),
+                  rules.length > 0
+                    ? h('div', { className: 'acc-pending-rules' },
+                        h('span', { className: 'acc-faint', style: { fontSize: 11 } }, t('pending.rules')),
+                        rules.map((name) => h('span', { key: name, className: 'acc-pending-rule' }, name)),
+                      )
+                    : null,
+                );
+              })),
+            );
+          });
+          const errors = pendingErrors.length > 0
+            ? h('div', { className: 'acc-notice err', style: { marginBottom: 12 } },
+                t('pending.partialError', {
+                  count: pendingErrors.length,
+                  message: pendingErrors.map((e) => e.message).join('; '),
+                }),
+              )
+            : null;
+          content = h('div', null, errors, h('div', { className: 'acc-pending-groups' }, groups));
+        }
+
+        return h('div', { className: 'acc-page' }, head, h('div', { className: 'acc-body' }, content));
+      }
 
       function renderRepoView() {
         const defaultBranch = repoDetail?.defaultBranch;
