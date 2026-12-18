@@ -272,6 +272,9 @@ function makeCache(ttlMs) {
     delete(key) {
       map.delete(key);
     },
+    clear() {
+      map.clear();
+    },
   };
 }
 const repoCache = makeCache(120_000);
@@ -734,6 +737,12 @@ async function handle(req, res) {
     if (method === 'GET' && pathname === '/pending-approvals') {
       const repoList = [...new Set(q.getAll('repo').map((r) => r.trim()).filter(Boolean))];
       if (repoList.length === 0) return json({ ok: true, pullRequests: [], repositories: [], errors: [] });
+      if (q.get('fresh') === '1') {
+        prIdCache.clear();
+        prPendingCache.clear();
+        prSummaryCache.clear();
+        callerCache.delete(profile);
+      }
       const callerArn = await getCallerArn(profile).catch(() => null);
       const repoIds = await mapLimit(repoList, 5, async (repo) => {
         try {

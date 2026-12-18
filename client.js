@@ -423,6 +423,7 @@ color:var(--acc-fg);font-size:14px;line-height:1.5;height:100%;min-height:0;disp
 .acc-badge.pending{color:var(--acc-warn);border-color:color-mix(in srgb,var(--acc-warn) 45%,var(--acc-border));background:color-mix(in srgb,var(--acc-warn) 10%,transparent);}
 .acc-pending-head{display:flex;flex-direction:row;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;}
 .acc-pending-title{font-size:20px;font-weight:600;margin:0;}
+.acc-pending-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:0 1 auto;}
 .acc-pending-search{flex:0 1 280px;min-width:180px;}
 .acc-pending-groups{display:flex;flex-direction:column;gap:16px;}
 .acc-pending-group{border:1px solid var(--acc-border);border-radius:10px;background:var(--acc-panel);overflow:hidden;}
@@ -440,7 +441,7 @@ color:var(--acc-fg);font-size:14px;line-height:1.5;height:100%;min-height:0;disp
 .acc-pending-rules{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
 .acc-pending-rule{font-size:11px;border:1px solid color-mix(in srgb,var(--acc-warn) 40%,var(--acc-border));color:var(--acc-warn);background:color-mix(in srgb,var(--acc-warn) 8%,transparent);border-radius:999px;padding:1px 8px;max-width:100%;overflow-wrap:anywhere;}
 .acc-pending-self{font-size:11px;border:1px solid var(--acc-border);border-radius:999px;padding:1px 7px;color:var(--acc-muted);flex:none;}
-@media (max-width:720px){.acc-pending-head{align-items:stretch;}.acc-pending-search{flex:1 1 100%;}}
+@media (max-width:720px){.acc-pending-head{align-items:stretch;}.acc-pending-actions{flex:1 1 100%;}.acc-pending-search{flex:1 1 auto;min-width:120px;}}
 `;
 
     function injectStyles() {
@@ -572,6 +573,8 @@ color:var(--acc-fg);font-size:14px;line-height:1.5;height:100%;min-height:0;disp
       const [pendingError, setPendingError] = useState(null);
       const [pendingErrors, setPendingErrors] = useState([]);
       const [pendingSearch, setPendingSearch] = useState('');
+      const [pendingTick, setPendingTick] = useState(0);
+      const pendingFreshRef = useRef(false);
 
       const mountedRef = useRef(true);
       useEffect(() => () => { mountedRef.current = false; }, []);
@@ -668,8 +671,10 @@ color:var(--acc-fg);font-size:14px;line-height:1.5;height:100%;min-height:0;disp
           return;
         }
         setPendingLoading(true);
+        const fresh = pendingFreshRef.current ? '&fresh=1' : '';
+        pendingFreshRef.current = false;
         const repoQuery = favorites.map((name) => `repo=${encodeURIComponent(name)}`).join('&');
-        apiCall('GET', `/pending-approvals?profile=${encodeURIComponent(profile)}&${repoQuery}`)
+        apiCall('GET', `/pending-approvals?profile=${encodeURIComponent(profile)}&${repoQuery}${fresh}`)
           .then((data) => {
             if (!alive) return;
             setPendingPrs(data.pullRequests || []);
@@ -678,7 +683,7 @@ color:var(--acc-fg);font-size:14px;line-height:1.5;height:100%;min-height:0;disp
           .catch((e) => { if (alive) { setPendingError(e.message); setPendingPrs([]); setPendingErrors([]); } })
           .finally(() => { if (alive) setPendingLoading(false); });
         return () => { alive = false; };
-      }, [page, profile, favorites, refreshTick]);
+      }, [page, profile, favorites, refreshTick, pendingTick]);
 
       /* load PRs when repo or status changes (first page; "load more" appends) */
       useEffect(() => {
@@ -954,11 +959,19 @@ color:var(--acc-fg);font-size:14px;line-height:1.5;height:100%;min-height:0;disp
               t('pending.subtitle', { repos: favoriteCount, count: pendingPrs.length }),
             ),
           ),
-          h('input', {
-            className: 'acc-input acc-pending-search', type: 'search',
-            placeholder: t('pending.search'), value: pendingSearch,
-            onChange: (e) => setPendingSearch(e.target.value),
-          }),
+          h('div', { className: 'acc-pending-actions' },
+            h('input', {
+              className: 'acc-input acc-pending-search', type: 'search',
+              placeholder: t('pending.search'), value: pendingSearch,
+              onChange: (e) => setPendingSearch(e.target.value),
+            }),
+            h('button', {
+              type: 'button',
+              className: 'acc-btn acc-btn-sm',
+              disabled: pendingLoading,
+              onClick: () => { pendingFreshRef.current = true; setPendingTick((x) => x + 1); },
+            }, pendingLoading ? t('loading') : t('refresh')),
+          ),
         );
 
         let content;
